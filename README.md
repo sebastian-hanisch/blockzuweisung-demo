@@ -46,7 +46,7 @@ Live rechnet die App nur die eingestellte Woche mit allen sechs Verfahren (etwa 
 
 ## Befunde (gemessen, keine Behauptungen)
 
-8 Blöcke, 6 Schiffe, Blockrate 40, Schiffe bis 90 Moves/h, Lagerfüllung 70 %, σ = 3 h. Zahlen aus der Vorab-Messreihe (`hafen-planung/messreihe_blockzuweisung/ERGEBNIS.md`, 20 Wochen ohne Lagergrenze). **Im Code dieser Demo nachgerechnet und als Test
+8 Blöcke, 6 Schiffe, Blockrate 40, Schiffe bis 90 Moves/h, σ = 3 h, ohne Lagergrenze (Ausnahme: die Zeile zum vollen Lager). Zahlen aus der Vorab-Messreihe (`hafen-planung/messreihe_blockzuweisung/ERGEBNIS.md`, 20 Wochen). **Im Code dieser Demo nachgerechnet und als Test
 festgehalten** (`tests/test_evaluation.py`, Mittel über die Seeds 0 bis 19 auf 0,01 m bzw. 0,01 min für die Regeln, mit Abstand für die von der LP-Aufteilung abhängige Wartezeit bei Verspätung) sind: die Ränder, die Pareto-Front, Kranrate passend,
 Gierig 80 %, der wartefreie und der abgesicherte Plan für λ = 10, die Befunde „ohne Anlieferlast“ und „Lagergrenze bei 90 %“ sowie die Prüfungen der Rechnung. Alle übrigen Zahlen (die Kurve für andere λ, die einfache Reserve, die gepaarten
 Vergleiche, die Empfindlichkeit gegen σ und die Zahl der Szenarien) stammen unverändert aus der Messreihe und sind in dieser Demo nicht nachgerechnet.
@@ -55,7 +55,7 @@ Vergleiche, die Empfindlichkeit gegen σ und die Zahl der Szenarien) stammen unv
 |---|---|
 | **Stimmt die Rechnung?** | LP-Zielwert gegen eine unabhängige Nachrechnung der Rückstands-Rekursion: Abweichung unter 10⁻⁹; Kleinstinstanzen (3 × 3, 3 bis 5 Container): LP-Schranke ≤ ganzzahliges Optimum (vollständige Enumeration; in der Messreihe zusätzlich gleich dem SCIP-MIP, 36 Fälle, 0 Abweichungen); Grenzfälle (ein Block, unbegrenzte Rate, σ = 0) treffen; Rundung des Plans höchstens +4 % im Zielwert (Messreihe 3,04 %). |
 | **Wo liegen die Ränder?** | Bündeln 228,2 m und 1907 min; Verteilen 457,3 m und 0,50 min (pünktlich). |
-| **Wo liegt die Pareto-Front?** | Kürzester Weg unter erlaubter Wartezeit 400 / 100 / 20 / 5 / 1 min: 239,5 / 250,6 / 257,3 / 261,4 / 263,8 m (kleinstmögliche Wartezeit 0,50 min): **+36 m (+16 %) gegen Bündeln, 193 m (−42 %) gegen Verteilen**. |
+| **Wo liegt die Pareto-Front?** | Kürzester Weg unter erlaubter Wartezeit 400 / 100 / 20 / 5 / 1 min: 239,5 / 250,6 / 257,3 / 261,4 / 263,8 m (die Grenze gilt je Woche; ist sie in einer Woche nicht erreichbar, gilt deren Minimum; kleinstmögliche Wartezeit im Mittel 0,50 min): **+36 m (+16 %) gegen Bündeln, 193 m (−42 %) gegen Verteilen**. |
 | **Was bringt Rechnen?** | Kranrate passend: 263,4 m, 43,9 min pünktlich; Rechenplan 264,2 m, 0,50 min; Gierig 80 %: 347 m, 9,1 min. |
 | **Ist der wartefreie Plan robust?** | Nein: Wartezeit bei Verspätung 46,0 min (Kranrate passend 72,8; Gierig 100 / 80 / 60 %: 68,2 / 27,8 / 10,2; Verteilen 4,0). |
 | **Was kostet die Absicherung?** | Szenario-LP mit λ = 1 / 2 / 5 / 10 / 20 / 50 / 100: 268 / 274 / 288 / 308 / 329 / 356 / 373 m bei 20,8 / 16,8 / 12,6 / 9,5 / 7,5 / 5,7 / 5,2 min (Standardfehler 1,1 bis 2,2). Knie bei λ ≈ 5 bis 10: **+24 m (+9 %) bringen die Wartezeit bei Verspätung auf 12,6 statt 46,0 min, +44 m (+17 %) auf 9,5 min**. |
@@ -73,7 +73,7 @@ Vergleiche, die Empfindlichkeit gegen σ und die Zahl der Szenarien) stammen unv
   Wochen; mit ihr (Annahme, 36 h) in **0 von 30** (Weg im Mittel +23 %, Wartezeit 35 gegen 0,3 min). Beides ist als Test festgehalten. Bei 12 h Vorlauf ist das Lager schon durch die Anlieferung überlastet (W ≥ 106 min bei jedem Plan); bei 24 und
   48 h bleibt die Rangfolge (Messreihe).
 - **Flüssigkeitsmodell:** gleichmäßiger Abruf, Blöcke arbeiten unabhängig; ein Rückstand bremst den Schiffskran nicht zurück (das ist eine **Untergrenze** der echten Kopplung zwischen Kran und Block).
-- **Suchaufwand und Umstapeln im Block sind nicht modelliert:** der Bündelungsvorteil ist hier allein der Fahrweg (im Modell höchstens etwa 13 % gegen die Alltagsregel: Bündeln 228 gegen 264 m bei Kranrate passend).
+- **Suchaufwand und Umstapeln im Block sind nicht modelliert:** der Bündelungsvorteil ist hier allein der Fahrweg (in der Messeinstellung mit 8 Blöcken, 6 Schiffen, Blockrate 40 und Schiffen bis 90 Moves/h, Mittel über 20 Wochen ohne Lagergrenze, etwa 13 % gegen die Alltagsregel: Bündeln 228,2 gegen 263,4 m bei Kranrate passend; in anderen Reglerstellungen kann der Abstand größer sein).
 - Fahrweg einfach, ohne Stau (der Fahrzeugbedarf folgt daraus, ist aber nicht gerechnet; Verweis auf die Fahrzeugflotte-Demo); alle Blöcke gleich; Container austauschbar (keine Typen, Gewichte, Kühl- oder Gefahrgutcontainer).
 - Anlieferprofil (gleichmäßig in 36 h) und Blockrate sind **Annahmen**, keine Echtdaten; Verspätung nur als Verschiebung des Fensters, nicht als Dehnung; der Plan wird vor der Anlieferung fest gewählt (keine Neuplanung).
 - Der abgesicherte Plan ist eine Schätzung aus zehn Planungsszenarien (3 / 5 / 10 / 20 Szenarien: 13,5 / 9,7 / 7,5 / 6,7 min Wartezeit bei Verspätung, Rechenzeit 0,16 / 0,30 / 0,61 / 1,53 s, Messreihe); Overfitting an die Planungsszenarien
